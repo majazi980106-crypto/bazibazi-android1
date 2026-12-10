@@ -1,11 +1,11 @@
 
-name: Build Android APK
+name: Build Fotonoovin Android APK
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'project-two.zip.zip'
+      - 'project-two-capacitor-ready.zip'
       - '.github/workflows/build-apk.yml'
 
 permissions:
@@ -34,62 +34,45 @@ jobs:
         uses: android-actions/setup-android@v4
 
       - name: Install Android SDK packages
-        run: |
-          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Extract Project
         run: |
           sudo apt-get update
           sudo apt-get install -y unzip
-          unzip -o project-two.zip.zip -d extracted
-          PROJECT_DIR=$(dirname "$(find extracted -name package.json -not -path '*/node_modules/*' -print -quit)")
-          if [ -z "$PROJECT_DIR" ] || [ "$PROJECT_DIR" = "extracted" ]; then
-            echo "Project package.json not found"
-            exit 1
-          fi
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          unzip -o project-two-capacitor-ready.zip -d extracted
+          echo "PROJECT_DIR=$GITHUB_WORKSPACE/extracted/project" >> "$GITHUB_ENV"
 
       - name: Install Dependencies
         working-directory: ${{ env.PROJECT_DIR }}
         run: npm install --legacy-peer-deps
 
-      - name: Install Expo
+      - name: Install Capacitor Android
         working-directory: ${{ env.PROJECT_DIR }}
-        run: npm install expo@57.0.34 --legacy-peer-deps
+        run: npm install @capacitor/android@^7.4.3 --save --legacy-peer-deps
 
-      - name: Generate Android Project
+      - name: Build Web App
         working-directory: ${{ env.PROJECT_DIR }}
-        run: CI=1 npx expo prebuild --platform android --no-install
-        
-      - name: Debug Android Settings
+        run: npm run build
+
+      - name: Add Android Platform
         working-directory: ${{ env.PROJECT_DIR }}
-        run: |
-          echo "===== SETTINGS.GRADLE ====="
-          cat android/settings.gradle
-          echo "===== NODE VERSION ====="
-          node --version
-          which node
-          
-      - name: Check Node Packages
+        run: npx cap add android
+
+      - name: Sync Android
         working-directory: ${{ env.PROJECT_DIR }}
-        run: |
-          echo "CHECK REACT NATIVE"
-          node -e "console.log(require.resolve('react-native/package.json'))"
-          echo "CHECK GRADLE PLUGIN"
-          node -e "console.log(require.resolve('@react-native/gradle-plugin/package.json'))"
-          echo "CHECK EXPO"
-          node -e "console.log(require.resolve('expo/package.json'))"
-          
+        run: npx cap sync android
+
       - name: Build APK
         working-directory: ${{ env.PROJECT_DIR }}/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease
+          ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Fotonoovin-Android-APK
-          path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/release/*.apk
+          path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           
