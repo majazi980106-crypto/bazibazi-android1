@@ -60,7 +60,16 @@ jobs:
       - name: Generate Android Project
         working-directory: ${{ env.PROJECT_DIR }}
         run: CI=1 npx expo prebuild --platform android --no-install
-
+        
+      - name: Debug Android Settings
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          echo "===== SETTINGS.GRADLE ====="
+          cat android/settings.gradle
+          echo "===== NODE VERSION ====="
+          node --version
+          which node
+          
       - name: Build APK
         working-directory: ${{ env.PROJECT_DIR }}/android
         run: |
