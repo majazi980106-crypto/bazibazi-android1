@@ -70,6 +70,16 @@ jobs:
           node --version
           which node
           
+      - name: Check Node Packages
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          echo "CHECK REACT NATIVE"
+          node -e "console.log(require.resolve('react-native/package.json'))"
+          echo "CHECK GRADLE PLUGIN"
+          node -e "console.log(require.resolve('@react-native/gradle-plugin/package.json'))"
+          echo "CHECK EXPO"
+          node -e "console.log(require.resolve('expo/package.json'))"
+          
       - name: Build APK
         working-directory: ${{ env.PROJECT_DIR }}/android
         run: |
