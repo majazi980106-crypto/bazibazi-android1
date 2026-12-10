@@ -1,5 +1,5 @@
 
-name: Build Second Android APK
+name: Build Android APK
 
 on:
   workflow_dispatch:
@@ -33,13 +33,17 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
       - name: Extract Project
         run: |
           sudo apt-get update
           sudo apt-get install -y unzip
-          unzip project-two.zip.zip -d extracted
-          PROJECT_DIR=$(dirname "$(find extracted -type f -name package.json -not -path '*/node_modules/*' -not -path '*/.expo/*' | head -n 1)")
-          if [ -z "$PROJECT_DIR" ]; then
+          unzip -o project-two.zip.zip -d extracted
+          PROJECT_DIR=$(dirname "$(find extracted -name package.json -not -path '*/node_modules/*' -print -quit)")
+          if [ -z "$PROJECT_DIR" ] || [ "$PROJECT_DIR" = "extracted" ]; then
             echo "Project package.json not found"
             exit 1
           fi
@@ -49,9 +53,9 @@ jobs:
         working-directory: ${{ env.PROJECT_DIR }}
         run: npm install --legacy-peer-deps
 
-  - name: Install Expo
-  working-directory: ${{ env.PROJECT_DIR }}
-  run: npm install expo@57.0.34 --legacy-peer-deps
+      - name: Install Expo
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: npm install expo@57.0.34 --legacy-peer-deps
 
       - name: Generate Android Project
         working-directory: ${{ env.PROJECT_DIR }}
@@ -66,7 +70,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Second-Project-APK
+          name: Fotonoovin-Android-APK
           path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           
