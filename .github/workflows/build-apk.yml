@@ -45,9 +45,13 @@ jobs:
         working-directory: ${{ env.PROJECT_DIR }}
         run: npm ci
 
+      - name: Install Expo
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: npm install expo
+
       - name: Generate Android Project
         working-directory: ${{ env.PROJECT_DIR }}
-        run: npx expo prebuild --platform android --non-interactive
+        run: CI=1 npx expo prebuild --platform android
 
       - name: Build APK
         working-directory: ${{ env.PROJECT_DIR }}/android
