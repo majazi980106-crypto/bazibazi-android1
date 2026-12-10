@@ -49,9 +49,9 @@ jobs:
         working-directory: ${{ env.PROJECT_DIR }}
         run: npm install --legacy-peer-deps
 
-      - name: Install React Native
-        working-directory: ${{ env.PROJECT_DIR }}
-        run: npm install react-native@0.86.3 --save --legacy-peer-deps
+  - name: Install Expo
+  working-directory: ${{ env.PROJECT_DIR }}
+  run: npm install expo@57.0.34 --legacy-peer-deps
 
       - name: Generate Android Project
         working-directory: ${{ env.PROJECT_DIR }}
