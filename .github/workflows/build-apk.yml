@@ -31,23 +31,27 @@ jobs:
           java-version: 17
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@v3
 
       - name: Extract Project
         run: |
           sudo apt-get update
           sudo apt-get install -y unzip
           unzip project-two.zip.zip -d extracted
-          PROJECT_DIR=$(dirname "$(find extracted -name package.json -not -path '*/node_modules/*' | head -n 1)")
-          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+          PROJECT_DIR="$(dirname "$(find extracted -name package.json -not -path '*/node_modules/*' | head -n 1)")"
+          if [ -z "$PROJECT_DIR" ] || [ "$PROJECT_DIR" = "extracted" ]; then
+            echo "Project package.json not found"
+            exit 1
+          fi
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Install Dependencies
         working-directory: ${{ env.PROJECT_DIR }}
-        run: npm ci
+        run: npm install --legacy-peer-deps
 
       - name: Install Expo
         working-directory: ${{ env.PROJECT_DIR }}
-          run: npm install expo --legacy-peer-deps
+        run: npm install expo --legacy-peer-deps
 
       - name: Generate Android Project
         working-directory: ${{ env.PROJECT_DIR }}
@@ -63,5 +67,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Second-Project-APK
-          path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/release/app-release.apk
+          path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+          
