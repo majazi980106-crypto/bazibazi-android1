@@ -1,0 +1,63 @@
+
+name: Build Second Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'project-two.zip.zip'
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Extract Project
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip
+          unzip project-two.zip.zip -d extracted
+          PROJECT_DIR=$(dirname "$(find extracted -name package.json -not -path '*/node_modules/*' | head -n 1)")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+
+      - name: Install Dependencies
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: npm ci
+
+      - name: Generate Android Project
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: npx expo prebuild --platform android --non-interactive
+
+      - name: Build APK
+        working-directory: ${{ env.PROJECT_DIR }}/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Second-Project-APK
+          path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
