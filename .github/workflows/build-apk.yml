@@ -47,7 +47,7 @@ jobs:
 
       - name: Install Expo
         working-directory: ${{ env.PROJECT_DIR }}
-        run: npm install expo
+          run: npm install expo --legacy-peer-deps
 
       - name: Generate Android Project
         working-directory: ${{ env.PROJECT_DIR }}
