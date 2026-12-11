@@ -1,0 +1,78 @@
+
+name: Build Fotonoovin Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'project-two-capacitor-ready.zip'
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Extract Project
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip
+          unzip -o project-two-capacitor-ready.zip -d extracted
+          echo "PROJECT_DIR=$GITHUB_WORKSPACE/extracted/project" >> "$GITHUB_ENV"
+
+      - name: Install Dependencies
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: npm install --legacy-peer-deps
+
+      - name: Install Capacitor Android
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: npm install @capacitor/android@^7.4.3 --save --legacy-peer-deps
+
+      - name: Build Web App
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: npm run build
+
+      - name: Add Android Platform
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: npx cap add android
+
+      - name: Sync Android
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: npx cap sync android
+
+      - name: Build APK
+        working-directory: ${{ env.PROJECT_DIR }}/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Fotonoovin-Android-APK
+          path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          
