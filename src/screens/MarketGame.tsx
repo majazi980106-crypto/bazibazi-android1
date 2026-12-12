@@ -9,8 +9,9 @@ const SHELF = ['🍎', '🍌', '🥕', '🥛', '🍞', '🧀', '🍇', '🍓', '
 const ROUNDS = 10;
 
 // Level 6 — Supermarket Fun: tap the 3 listed items into the cart, 5 rounds
-export function MarketGame({ level, back, patch, save }: {
+export function MarketGame({ level, back, patch, save, onNext, isLastLevel, onReplayReset }: {
   level: number; back: () => void; patch: (p: any) => void;
+  onNext: () => void; isLastLevel?: boolean; onReplayReset: () => void;
   save: { coins: number; unlockedLevels: number[]; levelScores: Record<number, number> };
 }) {
   const [round, setRound] = useState(0);
@@ -90,7 +91,9 @@ export function MarketGame({ level, back, patch, save }: {
       </div>
       <div className="relative">
         {result && (
-          <GameModal result={result} onReplay={replay} onMap={() => applyRewards(result, exitToMap)} />
+          <GameModal result={result} onReplay={() => { replay(); onReplayReset(); }} onNext={() => applyRewards(result, onNext)}
+            isLastLevel={isLastLevel}
+            onMap={() => applyRewards(result, exitToMap)} />
         )}
       </div>
     </div>

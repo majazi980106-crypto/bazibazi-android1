@@ -9,8 +9,9 @@ const TILE_COLORS = ['bg-rose-400', 'bg-sky-400', 'bg-lime-400', 'bg-amber-400']
 const GOAL_HITS = 25;
 
 // Level 22 — Kid Piano Rhythm: tap falling tiles before they pass the line
-export function PianoGame({ level, back, patch, save }: {
+export function PianoGame({ level, back, patch, save, onNext, isLastLevel, onReplayReset }: {
   level: number; back: () => void; patch: (p: any) => void;
+  onNext: () => void; isLastLevel?: boolean; onReplayReset: () => void;
   save: { coins: number; unlockedLevels: number[]; levelScores: Record<number, number> };
 }) {
   const [coins, setCoins] = useState(0);
@@ -116,11 +117,13 @@ export function PianoGame({ level, back, patch, save }: {
         ))}
         {result && (
           <div className="absolute inset-0 z-30">
-            <GameModal result={result} onReplay={() => applyRewards(result, () => {
+            <GameModal result={result} onReplay={() => applyRewards(result, () => { onReplayReset();
               resetRewards(); setResult(null); setCoins(0); setHearts(3);
               tilesRef.current = TILES.map((_, i) => ({ id: nextId.current + i, lane: i % 4, y: -i * 140 - 100, hit: false }));
               nextId.current += 4; sentRef.current = false;
-            })} onMap={() => applyRewards(result, back)} />
+            })} onNext={() => applyRewards(result, onNext)}
+            isLastLevel={isLastLevel}
+            onMap={() => applyRewards(result, back)} />
           </div>
         )}
       </div>

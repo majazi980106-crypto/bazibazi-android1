@@ -10,8 +10,9 @@ const W = 360, H = 560, GOAL = 9900, KID_Y = 470; // ~45s grand finale
 interface Obj { x: number; y: number; kind: 'coin' | 'balloon' | 'confetti' | 'drum'; hit?: boolean; }
 
 // Level 30 — Grand Bazi Bazi Party: coin showers, balloons to pop, confetti everywhere!
-export function PartyGame({ level, back, patch, save }: {
+export function PartyGame({ level, back, patch, save, onNext, isLastLevel, onReplayReset }: {
   level: number; back: () => void; patch: (p: any) => void;
+  onNext: () => void; isLastLevel?: boolean; onReplayReset: () => void;
   save: { coins: number; unlockedLevels: number[]; levelScores: Record<number, number> };
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -105,7 +106,9 @@ export function PartyGame({ level, back, patch, save }: {
         {result && (
           <GameModal
             result={result}
-            onReplay={() => applyRewards(result, () => { resetRewards(); setResult(null); setCoins(0); setHearts(5); })}
+            onReplay={() => applyRewards(result, () => { onReplayReset(); resetRewards(); setResult(null); setCoins(0); setHearts(5); })}
+            onNext={() => applyRewards(result, onNext)}
+            isLastLevel={isLastLevel}
             onMap={() => applyRewards(result, exitToMap)}
           />
         )}

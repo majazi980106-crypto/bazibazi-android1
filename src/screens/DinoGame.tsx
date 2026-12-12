@@ -9,8 +9,9 @@ const W = 360, H = 560, GOAL = 12600, GROUND_Y = 440, DINO_X = 70, SPEED = 290; 
 interface Obj { x: number; kind: 'rock' | 'egg' | 'coin'; hit?: boolean; }
 
 // Level 14 — Dino Adventure: jump over lava rocks, collect golden eggs & coins
-export function DinoGame({ level, back, patch, save }: {
+export function DinoGame({ level, back, patch, save, onNext, isLastLevel, onReplayReset }: {
   level: number; back: () => void; patch: (p: any) => void;
+  onNext: () => void; isLastLevel?: boolean; onReplayReset: () => void;
   save: { coins: number; unlockedLevels: number[]; levelScores: Record<number, number> };
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -113,7 +114,9 @@ export function DinoGame({ level, back, patch, save }: {
         {result && (
           <GameModal
             result={result}
-            onReplay={() => applyRewards(result, () => { resetRewards(); setResult(null); setCoins(0); setHearts(3); })}
+            onReplay={() => applyRewards(result, () => { onReplayReset(); resetRewards(); setResult(null); setCoins(0); setHearts(3); })}
+            onNext={() => applyRewards(result, onNext)}
+            isLastLevel={isLastLevel}
             onMap={() => applyRewards(result, exitToMap)}
           />
         )}

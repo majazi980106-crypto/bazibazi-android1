@@ -15,8 +15,9 @@ function makeBoard() {
 }
 
 // Level 15 — Shadow Match: tap a toy then its matching dark silhouette
-export function ShadowGame({ level, back, patch, save }: {
+export function ShadowGame({ level, back, patch, save, onNext, isLastLevel, onReplayReset }: {
   level: number; back: () => void; patch: (p: any) => void;
+  onNext: () => void; isLastLevel?: boolean; onReplayReset: () => void;
   save: { coins: number; unlockedLevels: number[]; levelScores: Record<number, number> };
 }) {
   const [board, setBoard] = useState(makeBoard);
@@ -83,9 +84,11 @@ export function ShadowGame({ level, back, patch, save }: {
       <div className="relative w-full">
         {result && (
           <div className="absolute inset-x-0 top-10 z-30 flex justify-center">
-            <GameModal result={result} onReplay={() => applyRewards(result, () => {
+            <GameModal result={result} onReplay={() => applyRewards(result, () => { onReplayReset();
               resetRewards(); setResult(null); setBoard(makeBoard()); setMatched([]); setSelected(null); setCoins(0);
-            })} onMap={() => applyRewards(result, back)} />
+            })} onNext={() => applyRewards(result, onNext)}
+            isLastLevel={isLastLevel}
+            onMap={() => applyRewards(result, back)} />
           </div>
         )}
       </div>

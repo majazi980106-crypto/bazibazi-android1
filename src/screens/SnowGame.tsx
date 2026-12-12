@@ -7,8 +7,9 @@ import { sfx } from '../lib/audio';
 const W = 360, H = 560, GOAL_SECONDS = 45, CASTLE_X = 60, CASTLE_Y = 400;
 
 // Level 25 — Snowball Castle: tap penguins to defend the snow fort
-export function SnowGame({ level, back, patch, save }: {
+export function SnowGame({ level, back, patch, save, onNext, isLastLevel, onReplayReset }: {
   level: number; back: () => void; patch: (p: any) => void;
+  onNext: () => void; isLastLevel?: boolean; onReplayReset: () => void;
   save: { coins: number; unlockedLevels: number[]; levelScores: Record<number, number> };
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -103,7 +104,9 @@ export function SnowGame({ level, back, patch, save }: {
         {result && (
           <GameModal
             result={result}
-            onReplay={() => applyRewards(result, () => { resetRewards(); setResult(null); setCoins(0); setHearts(5); s.current = { penguins: [], snowballs: [], nextId: 0, coins: 0, dist: 0, sent: false }; })}
+            onReplay={() => applyRewards(result, () => { onReplayReset(); resetRewards(); setResult(null); setCoins(0); setHearts(5); s.current = { penguins: [], snowballs: [], nextId: 0, coins: 0, dist: 0, sent: false }; })}
+            onNext={() => applyRewards(result, onNext)}
+            isLastLevel={isLastLevel}
             onMap={() => applyRewards(result, exitToMap)}
           />
         )}

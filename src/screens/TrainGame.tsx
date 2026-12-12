@@ -12,8 +12,9 @@ function makeTrack() {
 }
 
 // Level 18 — Toy Train Conductor: pick the right track piece before the train arrives
-export function TrainGame({ level, back, patch, save }: {
+export function TrainGame({ level, back, patch, save, onNext, isLastLevel, onReplayReset }: {
   level: number; back: () => void; patch: (p: any) => void;
+  onNext: () => void; isLastLevel?: boolean; onReplayReset: () => void;
   save: { coins: number; unlockedLevels: number[]; levelScores: Record<number, number> };
 }) {
   const [track, setTrack] = useState(makeTrack);
@@ -68,9 +69,11 @@ export function TrainGame({ level, back, patch, save }: {
       <div className="relative w-full">
         {result && (
           <div className="absolute inset-x-0 top-10 z-30 flex justify-center">
-            <GameModal result={result} onReplay={() => applyRewards(result, () => {
+            <GameModal result={result} onReplay={() => applyRewards(result, () => { onReplayReset();
               resetRewards(); setResult(null); setTrack(makeTrack()); setIdx(0); setFixed(0); setCoins(0); setFlash(null);
-            })} onMap={() => applyRewards(result, back)} />
+            })} onNext={() => applyRewards(result, onNext)}
+            isLastLevel={isLastLevel}
+            onMap={() => applyRewards(result, back)} />
           </div>
         )}
       </div>

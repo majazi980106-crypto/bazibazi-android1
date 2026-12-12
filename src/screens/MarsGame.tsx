@@ -9,8 +9,9 @@ const W = 360, H = 560, GOAL = 12600, GROUND_Y = 440, ROVER_X = 70, SPEED = 270;
 interface Obj { x: number; kind: 'crater' | 'battery' | 'crystal'; y?: number; hit?: boolean; }
 
 // Level 19 — Mars Rover Rescue: jump craters, collect crystals & batteries
-export function MarsGame({ level, back, patch, save }: {
+export function MarsGame({ level, back, patch, save, onNext, isLastLevel, onReplayReset }: {
   level: number; back: () => void; patch: (p: any) => void;
+  onNext: () => void; isLastLevel?: boolean; onReplayReset: () => void;
   save: { coins: number; unlockedLevels: number[]; levelScores: Record<number, number> };
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -107,7 +108,9 @@ export function MarsGame({ level, back, patch, save }: {
         {result && (
           <GameModal
             result={result}
-            onReplay={() => applyRewards(result, () => { resetRewards(); setResult(null); setCoins(0); setHearts(3); })}
+            onReplay={() => applyRewards(result, () => { onReplayReset(); resetRewards(); setResult(null); setCoins(0); setHearts(3); })}
+            onNext={() => applyRewards(result, onNext)}
+            isLastLevel={isLastLevel}
             onMap={() => applyRewards(result, exitToMap)}
           />
         )}

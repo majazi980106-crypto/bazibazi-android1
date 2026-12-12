@@ -12,8 +12,9 @@ interface Scoop { x: number; y: number; flavor: string; caught?: boolean; counte
 const FLAVORS = ['🍓', '🍫', '🟡', '🟢'];
 
 // Level 17 — Ice Cream Tower: catch falling scoops with the cone
-export function IceCreamGame({ level, back, patch, save }: {
+export function IceCreamGame({ level, back, patch, save, onNext, isLastLevel, onReplayReset }: {
   level: number; back: () => void; patch: (p: any) => void;
+  onNext: () => void; isLastLevel?: boolean; onReplayReset: () => void;
   save: { coins: number; unlockedLevels: number[]; levelScores: Record<number, number> };
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -104,7 +105,9 @@ export function IceCreamGame({ level, back, patch, save }: {
         {result && (
           <GameModal
             result={result}
-            onReplay={() => applyRewards(result, () => { resetRewards(); setResult(null); setCoins(0); setHearts(3); })}
+            onReplay={() => applyRewards(result, () => { onReplayReset(); resetRewards(); setResult(null); setCoins(0); setHearts(3); })}
+            onNext={() => applyRewards(result, onNext)}
+            isLastLevel={isLastLevel}
             onMap={() => applyRewards(result, exitToMap)}
           />
         )}

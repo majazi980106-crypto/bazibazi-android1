@@ -17,8 +17,9 @@ function randomPassenger() {
 }
 
 // Level 29 — Carnival Ferris Wheel: seat each animal in its matching colored cabin
-export function FerrisGame({ level, back, patch, save }: {
+export function FerrisGame({ level, back, patch, save, onNext, isLastLevel, onReplayReset }: {
   level: number; back: () => void; patch: (p: any) => void;
+  onNext: () => void; isLastLevel?: boolean; onReplayReset: () => void;
   save: { coins: number; unlockedLevels: number[]; levelScores: Record<number, number> };
 }) {
   const [passenger, setPassenger] = useState(randomPassenger);
@@ -72,9 +73,11 @@ export function FerrisGame({ level, back, patch, save }: {
       <div className="relative w-full">
         {result && (
           <div className="absolute inset-x-0 top-10 z-30 flex justify-center">
-            <GameModal result={result} onReplay={() => applyRewards(result, () => {
+            <GameModal result={result} onReplay={() => applyRewards(result, () => { onReplayReset();
               resetRewards(); setResult(null); setPassenger(randomPassenger()); setSeated(0); setCorrect(0); setCoins(0); setFlash(null);
-            })} onMap={() => applyRewards(result, back)} />
+            })} onNext={() => applyRewards(result, onNext)}
+            isLastLevel={isLastLevel}
+            onMap={() => applyRewards(result, back)} />
           </div>
         )}
       </div>

@@ -20,8 +20,9 @@ function randomItem() {
 }
 
 // Level 27 — Recycle Hero: sort 10 items into the matching bins
-export function RecycleGame({ level, back, patch, save }: {
+export function RecycleGame({ level, back, patch, save, onNext, isLastLevel, onReplayReset }: {
   level: number; back: () => void; patch: (p: any) => void;
+  onNext: () => void; isLastLevel?: boolean; onReplayReset: () => void;
   save: { coins: number; unlockedLevels: number[]; levelScores: Record<number, number> };
 }) {
   const [item, setItem] = useState(randomItem);
@@ -75,9 +76,11 @@ export function RecycleGame({ level, back, patch, save }: {
       <div className="relative w-full">
         {result && (
           <div className="absolute inset-x-0 top-10 z-30 flex justify-center">
-            <GameModal result={result} onReplay={() => applyRewards(result, () => {
+            <GameModal result={result} onReplay={() => applyRewards(result, () => { onReplayReset();
               resetRewards(); setResult(null); setItem(randomItem()); setCount(0); setCorrect(0); setCoins(0); setFlash(null);
-            })} onMap={() => applyRewards(result, back)} />
+            })} onNext={() => applyRewards(result, onNext)}
+            isLastLevel={isLastLevel}
+            onMap={() => applyRewards(result, back)} />
           </div>
         )}
       </div>

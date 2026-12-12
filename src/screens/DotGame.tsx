@@ -8,8 +8,9 @@ const ANIMALS = ['🐣', '🦊', '🐼'];
 const POINTS = 15;
 
 // Level 28 — Dot-to-Dot Magic: tap numbered stars in order to reveal an animal
-export function DotGame({ level, back, patch, save }: {
+export function DotGame({ level, back, patch, save, onNext, isLastLevel, onReplayReset }: {
   level: number; back: () => void; patch: (p: any) => void;
+  onNext: () => void; isLastLevel?: boolean; onReplayReset: () => void;
   save: { coins: number; unlockedLevels: number[]; levelScores: Record<number, number> };
 }) {
   const [round, setRound] = useState(0);
@@ -77,9 +78,11 @@ export function DotGame({ level, back, patch, save }: {
         )}
         {result && (
           <div className="absolute inset-0 z-30">
-            <GameModal result={result} onReplay={() => applyRewards(result, () => {
+            <GameModal result={result} onReplay={() => applyRewards(result, () => { onReplayReset();
               resetRewards(); setResult(null); setRound(0); setNext(1); setCoins(0); setWrong(null);
-            })} onMap={() => applyRewards(result, back)} />
+            })} onNext={() => applyRewards(result, onNext)}
+            isLastLevel={isLastLevel}
+            onMap={() => applyRewards(result, back)} />
           </div>
         )}
       </div>

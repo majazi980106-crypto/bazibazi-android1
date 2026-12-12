@@ -8,8 +8,9 @@ import { sfx } from '../lib/audio';
 const W = 360, H = 560, GOAL_SECONDS = 45, SUNSET_SECONDS = 60;
 
 // Level 10 — Happy Farm: herd wandering sheep into the barn before sunset
-export function FarmGame({ level, back, patch, save }: {
+export function FarmGame({ level, back, patch, save, onNext, isLastLevel, onReplayReset }: {
   level: number; back: () => void; patch: (p: any) => void;
+  onNext: () => void; isLastLevel?: boolean; onReplayReset: () => void;
   save: { coins: number; unlockedLevels: number[]; levelScores: Record<number, number> };
 }) {
   const [coins, setCoins] = useState(0);
@@ -104,8 +105,10 @@ export function FarmGame({ level, back, patch, save }: {
           <div className="absolute inset-0 z-30">
             <GameModal
               result={result}
-              onReplay={() => applyRewards(result, () => { resetRewards(); setResult(null); setSheepIn(0); setCoins(0); setTimeLeft(GOAL_SECONDS); sheepInRef.current = 0; })}
-              onMap={() => applyRewards(result, exitToMap)}
+              onReplay={() => applyRewards(result, () => { onReplayReset(); resetRewards(); setResult(null); setSheepIn(0); setCoins(0); setTimeLeft(GOAL_SECONDS); sheepInRef.current = 0; })}
+              onNext={() => applyRewards(result, onNext)}
+            isLastLevel={isLastLevel}
+            onMap={() => applyRewards(result, exitToMap)}
             />
           </div>
         )}

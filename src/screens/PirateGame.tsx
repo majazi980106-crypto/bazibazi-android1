@@ -15,8 +15,9 @@ function makePatches() {
 }
 
 // Level 23 — Pirate Island Treasure: dig sandy spots to find hidden treasure
-export function PirateGame({ level, back, patch, save }: {
+export function PirateGame({ level, back, patch, save, onNext, isLastLevel, onReplayReset }: {
   level: number; back: () => void; patch: (p: any) => void;
+  onNext: () => void; isLastLevel?: boolean; onReplayReset: () => void;
   save: { coins: number; unlockedLevels: number[]; levelScores: Record<number, number> };
 }) {
   const [patches, setPatches] = useState(makePatches);
@@ -78,9 +79,11 @@ export function PirateGame({ level, back, patch, save }: {
       <div className="relative w-full">
         {result && (
           <div className="absolute inset-x-0 top-10 z-30 flex justify-center">
-            <GameModal result={result} onReplay={() => applyRewards(result, () => {
+            <GameModal result={result} onReplay={() => applyRewards(result, () => { onReplayReset();
               resetRewards(); setResult(null); setPatches(makePatches()); setDigs(0); setFound(0); setCoins(0); setFlash(null);
-            })} onMap={() => applyRewards(result, back)} />
+            })} onNext={() => applyRewards(result, onNext)}
+            isLastLevel={isLastLevel}
+            onMap={() => applyRewards(result, back)} />
           </div>
         )}
       </div>

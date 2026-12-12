@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { BackButton } from '../components/Buttons';
 import { TrafficGame } from './TrafficGame';
 import { PonyGame } from './PonyGame';
@@ -42,23 +43,42 @@ const ENGINES: Record<number, (props: any) => JSX.Element | null> = {
   23: RecycleGame, 24: DotGame, 25: MarsGame, 26: BeeGame, 27: PianoGame, 28: PirateGame, 29: FerrisGame, 30: PartyGame,
 };
 
-// Mini-game picker: levels 1-2 playable, others show a friendly placeholder.
+// Mini-game picker: mounts the engine for the level; key forces a full clean remount on replay.
 export function GameScreen({
   level, navigate, back, save, patch,
 }: {
   level: number; navigate: Nav; back: () => void; save: SaveData; patch: (p: Partial<SaveData>) => void;
 }) {
+  const [runId, setRunId] = useState(0);
   const Engine = ENGINES[level];
-  if (Engine) return <Engine level={level} back={back} patch={patch} save={save} />;
+  if (!Engine) {
+    return (
+      <div className="relative flex min-h-dvh flex-col items-center justify-center bg-gradient-to-b from-amber-300 to-orange-300 px-6" dir="rtl">
+        <BackButton onClick={back} />
+        <div className="bouncy-in rounded-3xl bg-white/95 p-8 text-center shadow-xl">
+          <div className="text-6xl">🎮</div>
+          <h2 className="mt-3 text-2xl font-black text-slate-800">مرحله {level}</h2>
+          <p className="mt-2 font-bold text-slate-500">بازی آماده بارگذاری است!</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="relative flex min-h-dvh flex-col items-center justify-center bg-gradient-to-b from-amber-300 to-orange-300 px-6" dir="rtl">
-      <BackButton onClick={back} />
-      <div className="bouncy-in rounded-3xl bg-white/95 p-8 text-center shadow-xl">
-        <div className="text-6xl">🎮</div>
-        <h2 className="mt-3 text-2xl font-black text-slate-800">مرحله {level}</h2>
-        <p className="mt-2 font-bold text-slate-500">بازی آماده بارگذاری است!</p>
-      </div>
-    </div>
+    <Engine
+      key={`${level}-${runId}`}
+      level={level}
+      back={back}
+      patch={patch}
+      save={save}
+      isLastLevel={level === 30}
+      onReplayReset={() => setRunId((n) => n + 1)}
+      onNext={() => setScreenNext(navigate, level)}
+    />
   );
+}
+
+// "Next Level": navigate to level+1 (App's navigate already pushes history + remounts cleanly)
+function setScreenNext(navigate: Nav, level: number) {
+  if (level < 30) navigate({ name: 'game', level: level + 1 });
 }

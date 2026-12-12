@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Star, RotateCcw, Map as MapIcon, Coins, Heart, Pause, Play } from 'lucide-react';
 import { BackButton, BouncyButton } from '../components/Buttons';
 import { sfx } from '../lib/audio';
+import { VictoryScreen } from './VictoryScreen';
 
 export interface GameResult {
   win: boolean;
@@ -61,13 +62,26 @@ export function PauseOverlay({ onResume, onExit }: { onResume: () => void; onExi
   );
 }
 
-export function GameModal({ result, onReplay, onMap }: { result: GameResult; onReplay: () => void; onMap: () => void }) {
+export function GameModal({
+  result, onReplay, onMap, onNext, isLastLevel,
+}: {
+  result: GameResult;
+  onReplay: () => void;
+  onMap: () => void;
+  onNext?: () => void; // shown on win when provided
+  isLastLevel?: boolean;
+}) {
+  const trophy = isLastLevel && result.win;
+  if (trophy) {
+    return <VictoryScreen onMap={onMap} onReplay={onReplay} />;
+  }
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/50 p-4" dir="rtl">
       <div className="bouncy-in w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl">
-        <div className="text-6xl">{result.win ? '🏆' : '😢'}</div>
+        <div className="text-6xl">{trophy ? '🎉' : result.win ? '🏆' : '😢'}</div>
+        {trophy && <div className="mt-1 text-4xl animate-bounce">🎉🏆🎉</div>}
         <h2 className={`mt-2 text-3xl font-black ${result.win ? 'text-green-600' : 'text-rose-500'}`}>
-          {result.win ? 'آفرین! بردی!' : 'باختی! دوباره تلاش کن'}
+          {trophy ? 'قهرمان شدی! همه ۳۰ مرحله را بردی!' : result.win ? 'آفرین! بردی!' : 'باختی! دوباره تلاش کن'}
         </h2>
         <div className="mt-2 text-lg font-black text-slate-600">امتیاز: {result.score}</div>
         <div className="mt-3 flex justify-center gap-1">
@@ -81,10 +95,15 @@ export function GameModal({ result, onReplay, onMap }: { result: GameResult; onR
         <div className="mt-3 flex items-center justify-center gap-2 text-xl font-black text-amber-600">
           <Coins size={24} /> +{result.coins} سکه
         </div>
-        <div className="mt-6 flex justify-center gap-3">
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
           <BouncyButton className="bg-gradient-to-b from-sky-400 to-blue-500" onClick={() => { sfx.tap(); onReplay(); }}>
             <span className="flex items-center gap-2"><RotateCcw size={22} /> دوباره</span>
           </BouncyButton>
+          {result.win && onNext && !isLastLevel && (
+            <BouncyButton className="bg-gradient-to-b from-amber-400 to-orange-500" onClick={() => { sfx.tap(); onNext(); }}>
+              مرحله بعد
+            </BouncyButton>
+          )}
           <BouncyButton className="bg-gradient-to-b from-lime-400 to-green-500" onClick={() => { sfx.tap(); onMap(); }}>
             <span className="flex items-center gap-2"><MapIcon size={22} /> نقشه</span>
           </BouncyButton>

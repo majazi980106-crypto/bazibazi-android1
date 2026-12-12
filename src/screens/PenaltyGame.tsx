@@ -8,8 +8,9 @@ const CORNERS = ['↖️', '↗️', '↙️', '↘️'];
 const SHOTS = 8;
 
 // Level 26 — Penalty Champion: pick a corner to shoot past the robot keeper
-export function PenaltyGame({ level, back, patch, save }: {
+export function PenaltyGame({ level, back, patch, save, onNext, isLastLevel, onReplayReset }: {
   level: number; back: () => void; patch: (p: any) => void;
+  onNext: () => void; isLastLevel?: boolean; onReplayReset: () => void;
   save: { coins: number; unlockedLevels: number[]; levelScores: Record<number, number> };
 }) {
   const [goals, setGoals] = useState(0);
@@ -70,9 +71,11 @@ export function PenaltyGame({ level, back, patch, save }: {
       <div className="relative w-full">
         {result && (
           <div className="absolute inset-x-0 top-10 z-30 flex justify-center">
-            <GameModal result={result} onReplay={() => applyRewards(result, () => {
+            <GameModal result={result} onReplay={() => applyRewards(result, () => { onReplayReset();
               resetRewards(); setResult(null); setGoals(0); setShot(0); setCoins(0); setKeeper(null); setFlash(null);
-            })} onMap={() => applyRewards(result, back)} />
+            })} onNext={() => applyRewards(result, onNext)}
+            isLastLevel={isLastLevel}
+            onMap={() => applyRewards(result, back)} />
           </div>
         )}
       </div>

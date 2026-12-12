@@ -10,8 +10,9 @@ const W = 360, H = 560, GOAL = 11700, RAFT_Y = 470; // ~45s
 interface Obj { x: number; y: number; hit?: boolean; }
 
 // Level 18 — River Raft Rush: steer the raft, dodge whirlpools, collect lilies
-export function RaftGame({ level, back, patch, save }: {
+export function RaftGame({ level, back, patch, save, onNext, isLastLevel, onReplayReset }: {
   level: number; back: () => void; patch: (p: any) => void;
+  onNext: () => void; isLastLevel?: boolean; onReplayReset: () => void;
   save: { coins: number; unlockedLevels: number[]; levelScores: Record<number, number> };
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -103,7 +104,9 @@ export function RaftGame({ level, back, patch, save }: {
         {result && (
           <GameModal
             result={result}
-            onReplay={() => applyRewards(result, () => { resetRewards(); setResult(null); setCoins(0); setHearts(3); })}
+            onReplay={() => applyRewards(result, () => { onReplayReset(); resetRewards(); setResult(null); setCoins(0); setHearts(3); })}
+            onNext={() => applyRewards(result, onNext)}
+            isLastLevel={isLastLevel}
             onMap={() => applyRewards(result, exitToMap)}
           />
         )}

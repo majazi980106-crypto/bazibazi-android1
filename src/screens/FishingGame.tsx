@@ -10,8 +10,9 @@ const FISH = [
 ];
 
 // Level 13 — Rainbow Fishing: cast the rod, catch the requested colored fish
-export function FishingGame({ level, back, patch, save }: {
+export function FishingGame({ level, back, patch, save, onNext, isLastLevel, onReplayReset }: {
   level: number; back: () => void; patch: (p: any) => void;
+  onNext: () => void; isLastLevel?: boolean; onReplayReset: () => void;
   save: { coins: number; unlockedLevels: number[]; levelScores: Record<number, number> };
 }) {
   const [caught, setCaught] = useState(0);
@@ -66,10 +67,12 @@ export function FishingGame({ level, back, patch, save }: {
         </div>
         {result && (
           <div className="absolute inset-0 z-30">
-            <GameModal result={result} onReplay={() => applyRewards(result, () => {
+            <GameModal result={result} onReplay={() => applyRewards(result, () => { onReplayReset();
               resetRewards(); setResult(null); setCaught(0); setCoins(0); setFlash(null);
               pondRef.current = FISH.flatMap((f) => Array.from({ length: 4 }, () => ({ ...f, id: Math.random() })));
-            })} onMap={() => applyRewards(result, back)} />
+            })} onNext={() => applyRewards(result, onNext)}
+            isLastLevel={isLastLevel}
+            onMap={() => applyRewards(result, back)} />
           </div>
         )}
       </div>
